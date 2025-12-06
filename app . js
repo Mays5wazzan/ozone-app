@@ -1,0 +1,106 @@
+// الترجمة
+const texts = {
+    ar: {
+        app_title: "حماية الأوزون",
+        home: "الرئيسية",
+        scanner: "الماسح",
+        learn: "التعلم",
+        profile: "الملف"
+    },
+    en: {
+        app_title: "Ozone Protection",
+        home: "Home",
+        scanner: "Scanner",
+        learn: "Learn",
+        profile: "Profile"
+    }
+};
+
+let currentLang = 'ar';
+
+// تغيير الشاشة
+function showScreen(screenId) {
+    // إخفاء كل الشاشات
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+    
+    // إزالة النشاط من أزرار التنقل
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // إظهار الشاشة المطلوبة
+    document.getElementById(screenId).classList.add('active');
+    
+    // تفعيل الزر النشط
+    if (screenId === 'home') {
+        document.querySelector('.nav-btn').classList.add('active');
+    }
+}
+
+// تغيير اللغة
+function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('language', lang);
+    
+    // الانتقال للشاشة الرئيسية
+    showScreen('home');
+    
+    // تحديث النصوص
+    updateTexts();
+}
+
+function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    setLanguage(currentLang);
+}
+
+function updateTexts() {
+    document.getElementById('appTitle').textContent = texts[currentLang].app_title;
+    document.querySelectorAll('.nav-btn span').forEach((span, index) => {
+        const keys = ['home', 'scanner', 'learn', 'profile'];
+        if (keys[index]) {
+            span.textContent = texts[currentLang][keys[index]];
+        }
+    });
+}
+
+// الكاميرا
+function startCamera() {
+    alert('الكاميرا ستعمل هنا! سيتم تفعيلها في الخطوة التالية.');
+}
+
+// التحميل التلقائي
+window.onload = function() {
+    // إخفاء شاشة التحميل بعد 2 ثانية
+    setTimeout(() => {
+        const savedLang = localStorage.getItem('language') || 'ar';
+        setLanguage(savedLang);
+    }, 2000);
+};
+// عرض المنتجات
+function showProducts(type = 'all') {
+    const products = getProducts(type);
+    const container = document.getElementById('productsList');
+    
+    container.innerHTML = products.map(product => `
+        <div class="product-card ${product.ozone_friendly ? 'friendly' : 'harmful'}">
+            <div class="product-status">${product.ozone_friendly ? '🟢' : '🔴'}</div>
+            <h3>${currentLang === 'ar' ? product.name_ar : product.name_en}</h3>
+            <p>${currentLang === 'ar' ? product.category : 'Personal Care'}</p>
+            <p class="product-reason">${currentLang === 'ar' ? product.reason_ar : product.reason_en}</p>
+        </div>
+    `).join('');
+}
+
+function filterProducts(type) {
+    // تحديث الأزرار النشطة
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // عرض المنتجات
+    showProducts(type);
+}
